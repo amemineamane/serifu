@@ -49,6 +49,8 @@ a { color: var(--ao); }
 
 .intro { padding: 34px 0 56px; }
 .intro p { max-width: 41em; }
+.intro .shimekiri { margin-top: 18px; border-left: 5px solid var(--daidai); padding-left: 16px; font-weight: 700; }
+.shimekiri b { font: 400 23px/1.5 var(--fude); margin-left: .4em; }
 
 /* ---- 机 ---- */
 form { display: grid; grid-template-columns: minmax(0, 1fr) 360px; column-gap: 64px; }
@@ -87,7 +89,7 @@ label:has(:focus-visible) { outline: 3px solid var(--daidai); outline-offset: 1p
 .nagasa .hakari i { display: block; height: 100%; width: 0; background: var(--ao); }
 .nagasa .hakari u { position: absolute; top: -4px; bottom: -4px; width: 3px; background: var(--daidai); }
 .nagasa p { display: flex; justify-content: space-between; gap: 16px; margin-top: 8px; font-size: 14px; }
-.nagasa .over { color: var(--aka); font-weight: 700; }
+.nagasa #count { white-space: nowrap; }
 
 /* 料紙えらび */
 .iro { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 8px; }
@@ -208,6 +210,7 @@ footer { border-top: 1px solid var(--sen); padding: 22px 0 40px; font-size: 14px
 <main class="wrap">
   <div class="intro">
     <p>古典系Vtuberの雨峰あまね（あめみね あまね）です。あまねに読ませたいセリフや、ボイスの台本を送ってください。選んだものを、配信や動画、ショートで読みます！</p>
+    <p class="shimekiri" id="shimekiri" hidden></p>
   </div>
 
   <form id="form" novalidate>
@@ -356,8 +359,9 @@ footer { border-top: 1px solid var(--sen); padding: 22px 0 40px; font-size: 14px
 <script>
 var DATA = {
   "config": {
+    "DEADLINE": "2026-12-19T19:00:00+09:00",
     "RECOMMENDED_SECONDS": 30,
-    "MAX_CHARS": 300,
+    "SAFETY_CHARS": 10000,
     "CHARS_PER_SECOND": 5,
     "CONTACT": "X（@AmemineAmane）のDM",
     "CONTACT_URL": "https://x.com/AmemineAmane",
@@ -413,7 +417,21 @@ var DATA = {
   $('contact').href = C.CONTACT_URL;
   $('channel').href = $('channel2').href = C.CHANNEL_URL;
   $('script-help').textContent = '読み上げて' + C.RECOMMENDED_SECONDS + '秒程度がおすすめです。ひとことだけでも大丈夫！';
-  $('mark').style.left = C.RECOMMENDED_SECONDS * C.CHARS_PER_SECOND / C.MAX_CHARS * 100 + '%';
+  var FULL = C.RECOMMENDED_SECONDS * 2 * C.CHARS_PER_SECOND; // ものさしの右端（目安の2倍）
+  $('mark').style.left = '50%';
+
+  // 締め切りの案内。過ぎても送れるので、言い方だけ変える
+  if (C.DEADLINE) {
+    var d = new Date(C.DEADLINE), jst = new Date(d.getTime() + 9 * 3600000), min = jst.getUTCMinutes();
+    var day = (jst.getUTCMonth() + 1) + '月' + jst.getUTCDate() + '日（' + '日月火水木金土'[jst.getUTCDay()] + '）' + jst.getUTCHours() + '時' + (min ? min + '分' : '');
+    if (new Date() < d) {
+      $('shimekiri').textContent = '締め切り';
+      $('shimekiri').appendChild(el('b', day));
+    } else {
+      $('shimekiri').textContent = day + 'の締め切りは過ぎましたが、セリフは引き続き送れます！';
+    }
+    $('shimekiri').hidden = false;
+  }
 
   ['mood', 'credit'].forEach(function (name) {
     DATA.choices[name].forEach(function (v) {
@@ -453,26 +471,27 @@ var DATA = {
     fumi.style.setProperty('--omote', k[1]); fumi.style.setProperty('--ura', k[2]);
     hon.textContent = text || 'ここにセリフが現れます';
     hon.classList.toggle('kara', !text);
-    fit(hon, 25, 9);
+    fit(hon, 25, 7);
     var name = val('credit') === 'よみ人しらず' ? 'よみ人しらず' : $('penname').value.trim().replace(/[（(].*$/, '');
     $('pen-box').hidden = val('credit') === 'よみ人しらず'; // 匿名なら名前は聞かない
     var na = fumi.querySelector('.na');
     na.textContent = name ? '作　' + name : '';
     na.style.fontSize = name.length > 12 ? Math.max(8, 17 * 12 / name.length) + 'px' : '';
 
-    var n = count(text), sec = Math.round(n / C.CHARS_PER_SECOND), over = n > C.MAX_CHARS;
-    $('bar').style.width = Math.min(100, n / C.MAX_CHARS * 100) + '%';
-    $('nagasa').textContent = n ? '読み上げると約' + Math.max(1, sec) + '秒' : 'だいだい色の線が' + C.RECOMMENDED_SECONDS + '秒の目安です';
-    $('count').textContent = over ? (n - C.MAX_CHARS) + '字多いです' : n + ' / ' + C.MAX_CHARS + '字';
-    $('count').className = over ? 'over' : '';
+    var n = count(text), sec = Math.round(n / C.CHARS_PER_SECOND);
+    var cut = hon.scrollWidth > hon.clientWidth + 1;
+    $('bar').style.width = Math.min(100, n / FULL * 100) + '%';
+    $('nagasa').textContent = !n ? 'だいだい色の線が' + C.RECOMMENDED_SECONDS + '秒の目安です'
+      : '読み上げると約' + Math.max(1, sec) + '秒' + (cut ? '。紙には途中までしか映りませんが、全部届きます' : n > FULL ? '。長めですが、このまま送れます' : '');
+    $('count').textContent = n + '字';
   }
 
   // ---- 確かめる ----
   function problem(key) {
     if (key === 'script') {
-      var n = count($('script').value);
-      $('script-err').textContent = n ? C.MAX_CHARS + '字までに短くしてください。' : 'セリフ・台本を書いてください。';
-      return !n || n > C.MAX_CHARS;
+      var len = $('script').value.trim().length;
+      $('script-err').textContent = len ? '長すぎて送れません。何本かに分けて送ってください。' : 'セリフ・台本を書いてください。';
+      return !len || len > C.SAFETY_CHARS;
     }
     if (key === 'penname') return val('credit') !== 'よみ人しらず' && !$('penname').value.trim();
     if (key === 'agree') return !$('agree').checked;
