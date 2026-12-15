@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>あまねに読ませたいセリフ｜雨峰あまね</title>
+<meta name="description" content="古典系Vtuber・雨峰あまねに読ませたいセリフや、ボイスの台本を募集中。選んだものを、配信や動画、ショートで読みます！">
+<meta property="og:type" content="website">
+<meta property="og:title" content="あまねに読ませたいセリフ">
+<meta property="og:description" content="古典系Vtuber・雨峰あまねに読ませたいセリフや、ボイスの台本を募集中。選んだものを、配信や動画、ショートで読みます！">
+<meta property="og:url" content="https://amemineamane.github.io/serifu/">
+<meta property="og:image" content="https://amemineamane.github.io/serifu/ogp.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23B7C8CE' d='M0 0h32v32H0z'/%3E%3Cpath fill='%232F4A63' d='M0 32C6 26 9 9 16 9s10 17 16 23z'/%3E%3Cpath stroke='%23fff' stroke-width='2' d='M7 4l-1 7M25 4l-1 7M16 2l-1 5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+:root {
+  --kasumi: #DFE6E6;   /* 地：霞 */
+  --ao: #2F4A63;       /* 峰の藍 */
+  --sumi: #1D2A36;     /* 墨 */
+  --usuzumi: #51626E;  /* 薄墨 */
+  --gofun: #FBFCFB;    /* 胡粉 */
+  --daidai: #E8821E;   /* 橙 */
+  --sen: #93A5AD;      /* 罫 */
+  --aka: #A3262A;
+  --fude: "Yuji Syuku", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", serif;
+  --goshi: "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic", "Noto Sans CJK JP", sans-serif;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--kasumi); color: var(--sumi); font: 400 16px/1.8 var(--goshi); }
+h1, h2, p, ul, fieldset, legend { margin: 0; padding: 0; border: 0; }
+h2, legend.big { font: 400 25px/1.5 var(--fude); }
+a { color: var(--ao); }
+:focus-visible { outline: 3px solid var(--daidai); outline-offset: 2px; }
+.wrap { width: min(1080px, 100% - 40px); margin-inline: auto; }
+
+/* ---- 絵巻 ---- */
+.emaki { position: relative; height: 430px; overflow: hidden; background: #B7C8CE; }
+.emaki > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.emaki .wrap { position: relative; height: 100%; }
+.daisen {
+  position: absolute; left: 0; top: 34px; padding: 18px 12px; writing-mode: vertical-rl;
+  background: var(--gofun); border: 1px solid var(--ao); box-shadow: inset 0 0 0 4px var(--gofun), inset 0 0 0 5px var(--ao);
+  font: 400 28px/1.3 var(--fude); letter-spacing: .03em; white-space: nowrap;
+}
+
+.intro { padding: 34px 0 56px; }
+.intro p { max-width: 41em; }
+
+/* ---- 机 ---- */
+form { display: grid; grid-template-columns: minmax(0, 1fr) 360px; column-gap: 64px; }
+.kaku { grid-column: 1; }
+.kaku section { margin-bottom: 60px; }
+.mihon { grid-column: 2; grid-row: 1 / span 2; }
+.mihon > div { position: sticky; top: 24px; }
+.hosoku { font-size: 14px; color: var(--usuzumi); line-height: 1.7; }
+.q { margin-top: 26px; }
+.q > label, .q > .label, fieldset.q > legend { display: block; font-weight: 700; margin-bottom: 6px; }
+.hissu { font-size: 12px; font-weight: 700; color: var(--aka); margin-left: 8px; }
+input[type=text], textarea {
+  width: 100%; font: 400 16px/1.8 var(--goshi); color: var(--sumi); background: var(--gofun);
+  border: 1px solid var(--sen); border-radius: 2px; padding: 10px 14px;
+}
+textarea { display: block; resize: vertical; }
+input[type=text]:focus, textarea:focus { outline: 2px solid var(--ao); outline-offset: 0; border-color: var(--ao); }
+::placeholder { color: #71828C; opacity: 1; }
+.err { display: none; color: var(--aka); font-size: 14px; font-weight: 700; margin-top: 8px; }
+.bad .err { display: block; }
+.bad input[type=text], .bad textarea { border-color: var(--aka); }
+
+/* 選ぶもの */
+.fuda label { position: relative; cursor: pointer; background: var(--gofun); }
+.fuda input, .iro input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.fuda label:hover { background: #EEF3F4; }
+.fuda label:has(:checked) { background: var(--ao); color: #fff; }
+label:has(:focus-visible) { outline: 3px solid var(--daidai); outline-offset: 1px; z-index: 1; }
+.fuda { display: flex; flex-wrap: wrap; gap: 8px; }
+.fuda label { border: 1px solid var(--sen); padding: 6px 16px; }
+.fuda label:has(:checked) { border-color: var(--ao); }
+
+/* 長さの目安 */
+.nagasa { margin-top: 12px; }
+.nagasa .hakari { position: relative; height: 8px; background: #C3D0D3; }
+.nagasa .hakari i { display: block; height: 100%; width: 0; background: var(--ao); }
+.nagasa .hakari u { position: absolute; top: -4px; bottom: -4px; width: 3px; background: var(--daidai); }
+.nagasa p { display: flex; justify-content: space-between; gap: 16px; margin-top: 8px; font-size: 14px; }
+.nagasa .over { color: var(--aka); font-weight: 700; }
+
+/* 料紙えらび */
+.iro { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 8px; }
+.iro label { position: relative; cursor: pointer; font-size: 13px; line-height: 1.5; padding-bottom: 5px; border-bottom: 3px solid transparent; }
+.iro label:has(:checked) { border-color: var(--ao); font-weight: 700; }
+.iro i { display: block; position: relative; height: 36px; margin-bottom: 5px; background: var(--ura); }
+.iro i::after { content: ""; position: absolute; inset: 0 8px 8px 0; background: var(--omote); }
+
+/* ---- 台本の紙 ---- */
+.fumi { position: relative; width: 100%; max-width: 340px; aspect-ratio: 34 / 44; margin: 0 auto; background: var(--ura); }
+.fumi .omote { position: absolute; inset: 0 13px 13px 0; background: var(--omote); overflow: hidden; }
+.fumi svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fumi .hon, .fumi .na, .fumi .ate { position: absolute; writing-mode: vertical-rl; font-family: var(--fude); color: #1B1B1F; }
+.fumi .hon { top: 44px; bottom: 40px; right: 24px; left: 86px; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; overflow: hidden; }
+.fumi .hon.kara { color: #5D666C; }
+.fumi .na { left: 52px; bottom: 40px; max-height: 60%; font-size: 17px; line-height: 1.4; white-space: nowrap; }
+.fumi .ate { left: 20px; top: 44px; font-size: 18px; line-height: 1.4; white-space: nowrap; }
+.kami { max-width: 340px; margin: 16px auto 0; }
+.kami legend { font-size: 14px; font-weight: 700; }
+
+/* ---- 注意事項 ---- */
+.daiji, .kuwashiku ul { padding-left: 1.2em; }
+.daiji { margin-top: 12px; }
+.daiji li + li { margin-top: 6px; }
+.daiji li::marker { color: var(--ao); }
+.kuwashiku { margin-top: 16px; border-block: 1px solid var(--sen); }
+.kuwashiku summary { padding: 12px 0; font-weight: 700; color: var(--ao); cursor: pointer; }
+.kuwashiku[open] { padding-bottom: 20px; }
+.kuwashiku h3 { margin: 14px 0 4px; font-size: 15px; font-weight: 700; }
+.kuwashiku ul { font-size: 15px; line-height: 1.75; }
+.q > label.doui { display: flex; margin: 0; gap: 12px; align-items: flex-start; font-weight: 700; cursor: pointer; }
+.doui input { width: 22px; height: 22px; margin: 3px 0 0; flex: none; accent-color: var(--ao); }
+.wana { position: absolute; left: -9999px; }
+
+.okuru { font: 400 24px/1 var(--fude); padding: 20px 54px 21px; border: 0; border-radius: 2px; background: var(--daidai); color: #1D1208; cursor: pointer; }
+.okuru:hover { background: #F29434; }
+.okuru:disabled { background: #B9C4C7; color: #46545D; cursor: default; }
+.okuru-err { margin-top: 14px; color: var(--aka); font-weight: 700; }
+footer { border-top: 1px solid var(--sen); padding: 22px 0 40px; font-size: 14px; }
+
+/* ---- 送ったあと ---- */
+.todoku { position: fixed; inset: 0; z-index: 10; display: none; place-items: center; overflow: auto; background: var(--ao); color: #fff; padding: 20px; }
+.todoku.on { display: grid; }
+.butai { position: relative; width: 320px; height: 400px; margin: 0 auto; }
+.butai > * { position: absolute; }
+.oku { left: 22px; width: 276px; top: 262px; height: 22px; background: #0C0807; }
+.mae { left: 22px; top: 276px; z-index: 3; }
+.futa { left: 12px; top: 232px; z-index: 4; }
+.mado { inset: 0 0 24px; z-index: 2; overflow: hidden; }
+.nimotsu { position: absolute; left: 45px; top: 0; width: 230px; height: 298px; will-change: transform, clip-path; }
+.nimotsu .fumi { position: absolute; left: 0; width: 230px; }
+.nimotsu .fumi .hon { top: 30px; bottom: 28px; right: 16px; left: 62px; }
+.nimotsu .fumi .na { left: 37px; bottom: 28px; font-size: 13px; }
+.nimotsu .fumi .ate { left: 13px; top: 30px; font-size: 13px; }
+.musubi { position: absolute; inset: 0 92px; background: var(--omote); border-right: 9px solid var(--ura); opacity: 0; }
+.musubi::after { content: ""; position: absolute; left: 0; right: -9px; top: 84px; height: 30px; background: var(--ura); }
+.kotoba { text-align: center; }
+.kotoba h2, .kotoba p { text-wrap: balance; word-break: auto-phrase; }
+.kotoba h2 { font-size: clamp(22px, 6.2vw, 30px); outline: 0; }
+.kotoba p { margin-top: 10px; }
+.kotoba .ato { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 28px; align-items: center; margin-top: 24px; }
+.kotoba button { font: 700 16px/1 var(--goshi); padding: 15px 28px; border: 0; border-radius: 2px; background: #fff; color: var(--ao); cursor: pointer; }
+.kotoba a { color: #fff; }
+.todoku.on .nimotsu { animation: tatamu 1.5s .5s both, ireru .7s 2.2s both cubic-bezier(.6, 0, .8, .6); }
+.todoku.on .musubi { animation: arawareru .25s 1.75s both; }
+.todoku.on .futa { animation: shimeru .6s 3s both cubic-bezier(.5, 0, .6, 1); }
+.todoku.on .kotoba { animation: arawareru .5s 3.7s both; }
+/* 三つ折りにたたんで、細い文にする */
+@keyframes tatamu { 0% { clip-path: inset(0) } 24%, 36% { clip-path: inset(0 40px) } 60%, 72% { clip-path: inset(0 73px) } 100% { clip-path: inset(0 92px) } }
+@keyframes ireru { from { transform: none } to { transform: translateY(300px) } }
+@keyframes shimeru { from { transform: translateY(-330px); opacity: 0 } 25% { opacity: 1 } to { transform: none; opacity: 1 } }
+@keyframes arawareru { from { opacity: 0 } to { opacity: 1 } }
+
+@media (max-width: 900px) {
+  .emaki { height: 350px; }
+  .daisen { font-size: 22px; top: 22px; padding: 16px 10px; }
+  .intro { padding: 26px 0 44px; }
+  form { grid-template-columns: minmax(0, 1fr); }
+  .mihon { grid-column: 1; grid-row: auto; margin: -22px 0 56px; }
+  .mihon > div { position: static; }
+  .kaku section { margin-bottom: 52px; }
+}
+@media (max-width: 560px) {
+  .okuru { width: 100%; }
+  h2, legend.big { font-size: 23px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .todoku.on .nimotsu { display: none; }
+  .todoku.on .futa, .todoku.on .kotoba { animation: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="emaki">
+  <svg viewBox="0 0 1440 430" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <pattern id="ame" width="74" height="120" patternUnits="userSpaceOnUse" patternTransform="rotate(9)">
+        <path d="M8 4v46M30 62v40M47 18v30M64 76v36" stroke="#F4F8F8" stroke-width="1.3" fill="none"/>
+      </pattern>
+    </defs>
+    <path fill="#94ABB5" d="M0 300C90 262 130 176 214 172s120 78 186 92c60-64 108-150 196-152s138 92 196 150c50-22 90-70 152-70s106 46 150 74c56-52 96-112 170-112s120 66 176 100v176H0z"/>
+    <path fill="#6E9183" d="M180 430c60-96 130-196 226-196s150 90 214 136c40-20 80-44 130-44 90 0 130 60 190 104z"/>
+    <path fill="#54796F" d="M236 430c50-74 98-146 172-146s112 76 168 146z"/>
+    <path fill="#2F4A63" d="M760 430c86-60 150-216 278-216 112 0 150 92 222 140 44-26 84-52 180-58v134z"/>
+    <path fill="#213850" d="M858 430c62-50 108-150 184-150s112 90 178 150z"/>
+    <rect width="1440" height="430" fill="url(#ame)" opacity=".75"/>
+    <g fill="#DFE6E6" stroke="#F7FAFA" stroke-width="2.5">
+      <path d="M-20 92H356a15 15 0 0 1 0 30H250a13 13 0 0 0 0 26h196a15 15 0 0 1 0 30H-20z"/>
+      <path d="M1460 60h-300a15 15 0 0 0 0 30h92a13 13 0 0 1 0 26h-214a15 15 0 0 0 0 30h422z"/>
+      <path d="M1460 300H930a15 15 0 0 0 0 30h130a12 12 0 0 1 0 24H700a15 15 0 0 0 0 30h760z"/>
+      <path d="M-20 338h560a15 15 0 0 1 0 30H420a11 11 0 0 0 0 22h700a15 15 0 0 1 0 30h340v40H-20z"/>
+    </g>
+  </svg>
+  <div class="wrap"><h1 class="daisen">あまねに読ませたいセリフ</h1></div>
+</header>
+
+<main class="wrap">
+  <div class="intro">
+    <p>古典系Vtuberの雨峰あまね（あめみね あまね）です。あまねに読ませたいセリフや、ボイスの台本を送ってください。選んだものを、配信や動画、ショートで読みます！</p>
+  </div>
+
+  <form id="form" novalidate>
+    <div class="kaku">
+      <section>
+        <h2 id="h-script">セリフ・台本<span class="hissu">必須</span></h2>
+        <p class="hosoku" id="script-help"></p>
+        <div class="q" data-need="script" style="margin-top:12px">
+          <textarea id="script" name="script" rows="8" aria-labelledby="h-script" aria-describedby="script-help nagasa" placeholder="例：この雨がやむまで、もう少しだけここにいてもいいですか。"></textarea>
+          <div class="nagasa">
+            <div class="hakari" aria-hidden="true"><i id="bar"></i><u id="mark"></u></div>
+            <p><span id="nagasa"></span><span id="count"></span></p>
+          </div>
+          <p class="err" id="script-err"></p>
+        </div>
+      </section>
+    </div>
+
+    <div class="mihon"><div>
+      <div class="fumi" id="fumi" aria-hidden="true">
+        <div class="omote">
+          <svg viewBox="0 0 327 427" preserveAspectRatio="none">
+            <path fill="#8FB0CC" opacity=".55" d="M0 0h327v26c-18 12-34 2-50 8s-26 16-48 10-32-12-54-4-34 14-56 4-36-6-56 4-40 4-63-6z"/>
+            <path fill="#A48DBB" opacity=".5" d="M0 427h327v-30c-20-8-38 2-58-4s-30-14-54-6-34 8-58 0-36-2-54 6-30-2-48-4-36 4-55 10z"/>
+            <g fill="#C9A24B"><path d="M286 12l7 3-3 6-7-3zM262 20l4 1-1 5-4-1zM304 22l4 2-2 4-4-2zM236 9l5 2-2 4-5-2zM32 404l7-2 2 6-7 2zM58 412l4 2-2 4-4-2zM84 405l6-1 1 5-6 1zM112 415l4 1-1 4-4-1z"/></g>
+          </svg>
+          <div class="hon kara"></div>
+          <div class="na"></div>
+          <div class="ate">読み手　雨峰あまね</div>
+        </div>
+      </div>
+      <fieldset class="kami">
+        <legend>紙の色（季節の<ruby>襲<rp>（</rp><rt>かさね</rt><rp>）</rp></ruby>の色目から）</legend>
+        <div class="iro" id="paper"></div>
+      </fieldset>
+    </div></div>
+
+    <div class="kaku">
+      <section>
+        <h2>読み方のお願い</h2>
+        <p class="hosoku">書かなくても大丈夫です。</p>
+        <div class="q"><label for="scene">場面や、相手との関係</label>
+          <input type="text" id="scene" maxlength="200" placeholder="例：何年も会っていない幼なじみに、牛車の中から"></div>
+        <fieldset class="q"><legend>雰囲気</legend><div class="fuda" id="mood"></div></fieldset>
+        <div class="q"><label for="reading">読みにくい漢字や名前の読み方</label>
+          <input type="text" id="reading" maxlength="200" placeholder="例：御簾＝みす"></div>
+      </section>
+
+      <section>
+        <h2>送り主</h2>
+        <fieldset class="q" data-need="credit"><legend>名前を掲載してもいいですか？<span class="hissu">必須</span></legend>
+          <div class="fuda" id="credit"></div>
+          <p class="hosoku" style="margin-top:8px">動画や配信の画面に載せたり、読み上げたりします。「よみ人しらず」を選ぶと、匿名で紹介します。</p>
+          <p class="err">どちらか選んでください。</p></fieldset>
+        <div class="q" id="pen-box" data-need="penname"><label for="penname">ペンネーム<span class="hissu">必須</span></label>
+          <input type="text" id="penname" maxlength="40" autocomplete="off" placeholder="例：雨宿り（あまやどり）" aria-describedby="pen-help">
+          <p class="hosoku" id="pen-help" style="margin-top:6px">読み方もあると助かります。本名は書かないでください。</p>
+          <p class="err">ペンネームを書いてください。</p></div>
+        <div class="q"><label for="message">あまねへひとこと</label>
+          <textarea id="message" rows="3" maxlength="500" placeholder="感想や質問など、なんでもどうぞ。配信で読むことがあります。"></textarea></div>
+      </section>
+
+      <section>
+        <h2>送る前に読んでほしいこと</h2>
+        <ul class="daiji">
+          <li>自分で書いたものだけ送ってください。アニメや歌詞、ほかの方の台本の転載はできません。</li>
+          <li>性的、暴力的なものや、誰かを傷つけるものは受け取れません。</li>
+          <li>配信や動画のほか、ボイス販売やメンバーシップの特典に使うこともあります。謝礼はありません。</li>
+          <li>読みやすいように、言い回しを変えたり、短くしたりすることがあります。</li>
+          <li>18歳未満の方は、おうちの方に確認してから送ってください。</li>
+        </ul>
+        <details class="kuwashiku">
+          <summary>くわしく読む</summary>
+          <h3>内容について</h3>
+          <ul>
+            <li>和歌や古典の原文の引用はOKです。</li>
+            <li>差別的な内容、政治や宗教の勧誘、宣伝は受け取れません。</li>
+            <li>実在する人（ほかの配信者さんなど）を相手にした内容も受け取れません。歴史上の人物はOKです。</li>
+            <li>本名、学校名、住所などの個人情報は書かないでください。</li>
+          </ul>
+          <h3>使い方について</h3>
+          <ul>
+            <li>配信や動画、ショートには、収益化しているものも含みます。</li>
+            <li>売上の分配はありません。</li>
+            <li>すべての台本を読めるとは限りません。採用の連絡もしていません。</li>
+          </ul>
+          <h3>権利について</h3>
+          <ul>
+            <li>台本の著作権は、書いた方のものです。ご自身で公開したり、ほかで使ったりするのも自由です。</li>
+            <li>あまねは、ここに書いた使い方の範囲で、期限なく無償で台本を使えるものとします。</li>
+            <li>手直しをしたことや、ペンネームを表示しなかったことについて、著作者人格権を使わないことに同意をお願いします。</li>
+            <li>読み上げた音声や動画の権利は、あまねにあります。</li>
+          </ul>
+          <h3>取り下げたいとき</h3>
+          <ul>
+            <li><a target="_blank" rel="noopener" id="contact"></a>で、送った台本の内容を教えてください。</li>
+            <li>すでに公開、販売したものは、対応できないことがあります。</li>
+          </ul>
+        </details>
+
+        <div class="q" data-need="agree">
+          <label class="doui"><input type="checkbox" id="agree"><span>「くわしく読む」の内容も含めて、同意します<span class="hissu">必須</span></span></label>
+          <p class="err">送るには同意が必要です。</p></div>
+      </section>
+
+      <section>
+        <div class="wana" aria-hidden="true"><label>ここは空のままにしてください<input type="text" id="website" tabindex="-1" autocomplete="off"></label></div>
+        <button class="okuru" id="send" type="submit">セリフを送る</button>
+        <p class="okuru-err" id="send-err" role="alert"></p>
+      </section>
+    </div>
+  </form>
+  <footer><a target="_blank" rel="noopener" id="channel">YouTubeチャンネル「雨峰あまね」</a></footer>
+</main>
+
+<div class="todoku" id="done" role="dialog" aria-modal="true" aria-labelledby="done-h">
+  <div>
+    <div class="butai" aria-hidden="true">
+      <div class="oku"></div>
+      <div class="mado"><div class="nimotsu" id="nimotsu"></div></div>
+      <svg class="mae" width="276" height="112" viewBox="0 0 276 112">
+        <path fill="#17100E" d="M0 0h276v104a8 8 0 0 1-8 8H8a8 8 0 0 1-8-8z"/>
+        <g fill="none" stroke="#C9A24B" stroke-width="1.8">
+          <path d="M16 112c24-12 34-46 62-46s34 30 54 46M92 88c18-22 30-50 58-50s40 46 74 74M196 92c12-14 22-24 38-24s28 16 42 28"/>
+          <path stroke-width="1.2" d="M44 16l-5 26M84 10l-5 28M122 18l-4 22M188 12l-5 28M226 22l-4 22M252 8l-5 26M64 34l-3 16M206 34l-3 16"/>
+        </g>
+      </svg>
+      <svg class="futa" width="296" height="64" viewBox="0 0 296 64">
+        <path fill="#211815" d="M0 18C0 8 8 0 18 0h260c10 0 18 8 18 18v46H0z"/>
+        <path fill="#C9A24B" d="M0 58h296v2.5H0z"/>
+        <g fill="none" stroke="#C9A24B" stroke-width="1.6"><path d="M30 10l-5 24M70 16l-5 26M228 12l-5 26M266 18l-4 22M100 8l-4 20M198 22l-4 20"/></g>
+        <path fill="#E8821E" d="M140 0h16v64h-16z"/>
+        <path fill="#E8821E" d="M148 30c-16-18-38-16-38-2s22 16 38 2c16 14 38 12 38-2s-22-16-38 2z"/>
+        <path fill="#17100E" d="M140 28c-8-7-20-8-20-1s12 8 20 1zM156 28c8-7 20-8 20-1s-12 8-20 1z"/>
+        <rect x="141" y="22" width="14" height="16" fill="#C96A10"/>
+      </svg>
+    </div>
+    <div class="kotoba">
+      <h2 id="done-h" tabindex="-1">セリフ、たしかに受け取りました！</h2>
+      <p>配信や動画で読まれるかも。気長にお待ちください。</p>
+      <div class="ato"><button type="button" id="again">もう1本送る</button><a target="_blank" rel="noopener" id="channel2">YouTubeチャンネルを見る</a></div>
+    </div>
+  </div>
+</div>
+
+<script>
+var DATA = {
+  "config": {
+    "RECOMMENDED_SECONDS": 30,
+    "MAX_CHARS": 300,
+    "CHARS_PER_SECOND": 5,
+    "CONTACT": "X（@AmemineAmane）のDM",
+    "CONTACT_URL": "https://x.com/AmemineAmane",
+    "CHANNEL_URL": "https://www.youtube.com/@AmemineAmane",
+    "OPEN": true
+  },
+  "choices": {
+    "mood": [
+      "おまかせ",
+      "甘め",
+      "低め",
+      "元気",
+      "淡々と",
+      "全力でふざける"
+    ],
+    "paper": [
+      "若草",
+      "藤",
+      "女郎花",
+      "雪の下"
+    ],
+    "credit": [
+      "掲載してOK",
+      "よみ人しらず"
+    ]
+  },
+  "api": "https://script.google.com/macros/s/AKfycbx0tZV4sz_mDfZ7z80DJ2yFG4LYjLJ5aAV8T1rwx52YljSUhWcrJaSUmP3-Tura4xqpUg/exec"
+};
+(function () {
+  var C = DATA.config, $ = function (id) { return document.getElementById(id); };
+  var form = $('form'), fumi = $('fumi');
+  // 襲の色目。[季節, 表の色, 裏の色]
+  var KASANE = {
+    '若草': ['春', '#D5E5C3', '#5E9350'],
+    '藤': ['夏', '#DCD0E8', '#86A64C'],
+    '女郎花': ['秋', '#F3E190', '#6F9A58'],
+    '雪の下': ['冬', '#FDFDFB', '#D9718C']
+  };
+
+  function el(tag, text) { var e = document.createElement(tag); if (text) e.textContent = text; return e; }
+  function radio(name, value) {
+    var label = el('label'), input = el('input');
+    input.type = 'radio'; input.name = name; input.value = value;
+    label.appendChild(input);
+    return label;
+  }
+  function val(name) { var r = form.querySelector('input[name="' + name + '"]:checked'); return r ? r.value : ''; }
+  function count(s) { return Array.from(s.replace(/\s/g, '')).length; }
+  function newId() { return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10); }
+
+  // ---- 画面を組み立てる ----
+  $('contact').textContent = C.CONTACT;
+  $('contact').href = C.CONTACT_URL;
+  $('channel').href = $('channel2').href = C.CHANNEL_URL;
+  $('script-help').textContent = '読み上げて' + C.RECOMMENDED_SECONDS + '秒程度がおすすめです。ひとことだけでも大丈夫！';
+  $('mark').style.left = C.RECOMMENDED_SECONDS * C.CHARS_PER_SECOND / C.MAX_CHARS * 100 + '%';
+
+  ['mood', 'credit'].forEach(function (name) {
+    DATA.choices[name].forEach(function (v) {
+      var l = radio(name, v);
+      l.appendChild(el('span', v));
+      $(name).appendChild(l);
+    });
+  });
+  DATA.choices.paper.forEach(function (v) {
+    var l = radio('paper', v), i = el('i'), k = KASANE[v];
+    i.style.setProperty('--omote', k[1]); i.style.setProperty('--ura', k[2]);
+    l.appendChild(i);
+    l.appendChild(el('span', v));
+    $('paper').appendChild(l);
+  });
+  function setDefaults() {
+    form.querySelector('input[name="mood"]').checked = true;
+    var m = new Date().getMonth() + 1; // 季節は旧暦よりの区切り（春は2月から）
+    var season = m >= 2 && m <= 4 ? '春' : m >= 5 && m <= 7 ? '夏' : m >= 8 && m <= 10 ? '秋' : '冬';
+    DATA.choices.paper.forEach(function (v, i) {
+      if (KASANE[v][0] === season) form.querySelectorAll('input[name="paper"]')[i].checked = true;
+    });
+  }
+
+  // ---- 書いた台本を紙にうつす ----
+  function fit(hon, max, min) {
+    var size = max;
+    hon.style.fontSize = size + 'px';
+    while (size > min && (hon.scrollWidth > hon.clientWidth + 1 || hon.scrollHeight > hon.clientHeight + 1)) {
+      size -= 0.5;
+      hon.style.fontSize = size + 'px';
+    }
+  }
+  function draw() {
+    var text = $('script').value.trim(), hon = fumi.querySelector('.hon');
+    var k = KASANE[val('paper')];
+    fumi.style.setProperty('--omote', k[1]); fumi.style.setProperty('--ura', k[2]);
+    hon.textContent = text || 'ここにセリフが現れます';
+    hon.classList.toggle('kara', !text);
+    fit(hon, 25, 9);
+    var name = val('credit') === 'よみ人しらず' ? 'よみ人しらず' : $('penname').value.trim().replace(/[（(].*$/, '');
+    $('pen-box').hidden = val('credit') === 'よみ人しらず'; // 匿名なら名前は聞かない
+    var na = fumi.querySelector('.na');
+    na.textContent = name ? '作　' + name : '';
+    na.style.fontSize = name.length > 12 ? Math.max(8, 17 * 12 / name.length) + 'px' : '';
+
+    var n = count(text), sec = Math.round(n / C.CHARS_PER_SECOND), over = n > C.MAX_CHARS;
+    $('bar').style.width = Math.min(100, n / C.MAX_CHARS * 100) + '%';
+    $('nagasa').textContent = n ? '読み上げると約' + Math.max(1, sec) + '秒' : 'だいだい色の線が' + C.RECOMMENDED_SECONDS + '秒の目安です';
+    $('count').textContent = over ? (n - C.MAX_CHARS) + '字多いです' : n + ' / ' + C.MAX_CHARS + '字';
+    $('count').className = over ? 'over' : '';
+  }
+
+  // ---- 確かめる ----
+  function problem(key) {
+    if (key === 'script') {
+      var n = count($('script').value);
+      $('script-err').textContent = n ? C.MAX_CHARS + '字までに短くしてください。' : 'セリフ・台本を書いてください。';
+      return !n || n > C.MAX_CHARS;
+    }
+    if (key === 'penname') return val('credit') !== 'よみ人しらず' && !$('penname').value.trim();
+    if (key === 'agree') return !$('agree').checked;
+    return !val(key);
+  }
+  function check() {
+    var first = null;
+    form.querySelectorAll('[data-need]').forEach(function (box) {
+      var bad = problem(box.dataset.need);
+      box.classList.toggle('bad', bad);
+      var target = box.querySelector('input, textarea');
+      box.querySelectorAll('input, textarea').forEach(function (f) { f.setAttribute('aria-invalid', bad); });
+      if (bad && !first) first = target;
+    });
+    if (first) {
+      first.focus({ preventScroll: true });
+      first.closest('[data-need]').scrollIntoView({ block: 'center' });
+    }
+    return !first;
+  }
+
+  // ---- 送る ----
+  function send(data, ok, ng) {
+    if (window.google && google.script) { // GAS の画面として開いたとき
+      google.script.run.withSuccessHandler(ok).withFailureHandler(function (e) { ng(e && e.message); }).submitFumi(data);
+    } else if (DATA.api) { // ほかのサイトに置いたとき
+      fetch(DATA.api, { method: 'POST', body: JSON.stringify(data) })
+        .then(function (res) { return res.json(); })
+        .then(function (res) { res.ok ? ok() : ng(res.error); })
+        .catch(function () { ng(''); });
+    } else { // 見本として開いたとき
+      setTimeout(ok, 500);
+    }
+  }
+  var id = newId();
+  function done() {
+    var copy = fumi.cloneNode(true), box = $('nimotsu');
+    copy.removeAttribute('id');
+    box.textContent = '';
+    box.appendChild(copy);
+    var m = el('div'); m.className = 'musubi';
+    m.style.setProperty('--omote', copy.style.getPropertyValue('--omote'));
+    m.style.setProperty('--ura', copy.style.getPropertyValue('--ura'));
+    box.appendChild(m);
+    $('done').classList.add('on');
+    document.body.style.overflow = 'hidden';
+    fit(copy.querySelector('.hon'), 18, 6);
+    $('done-h').focus({ preventScroll: true });
+    busy(false);
+  }
+  function busy(on) {
+    $('send').disabled = on;
+    $('send').textContent = on ? '送っています' : 'セリフを送る';
+  }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    $('send-err').textContent = '';
+    if (!check()) return;
+    busy(true);
+    var data = {
+      id: id, script: $('script').value, scene: $('scene').value, mood: val('mood'),
+      reading: $('reading').value, paper: val('paper'), penname: val('credit') === 'よみ人しらず' ? '' : $('penname').value, credit: val('credit'),
+      message: $('message').value, agree: $('agree').checked, website: $('website').value
+    };
+    send(data, done, function (msg) {
+      busy(false);
+      msg = String(msg || '').replace(/^(Error|エラー)[:：]\s*/, '');
+      $('send-err').textContent = (/[ぁ-ん]/.test(msg) ? msg : '通信が切れて送れませんでした。') + ' 書いた内容は残っています。';
+    });
+  });
+  form.addEventListener('input', function (e) {
+    var box = e.target.closest('[data-need]');
+    if (box && box.classList.contains('bad')) box.classList.toggle('bad', problem(box.dataset.need));
+    if (e.target.name === 'credit' && !problem('penname')) $('penname').closest('.q').classList.remove('bad');
+    draw();
+  });
+  $('again').addEventListener('click', function () {
+    // ペンネームと名前の扱いは残して、台本だけ新しくする
+    ['script', 'scene', 'reading', 'message'].forEach(function (k) { $(k).value = ''; });
+    $('agree').checked = false;
+    id = newId();
+    $('done').classList.remove('on');
+    document.body.style.overflow = '';
+    draw();
+    $('script').focus({ preventScroll: true });
+    $('h-script').scrollIntoView({ block: 'start' });
+  });
+
+  setDefaults();
+  draw();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+  window.addEventListener('resize', draw);
+  if (!C.OPEN) { $('send').disabled = true; $('send').textContent = '受付をお休みしています'; }
+})();
+</script>
+</body>
+</html>
