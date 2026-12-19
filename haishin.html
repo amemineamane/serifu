@@ -62,17 +62,28 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: transparent;
     shown = now;
   }
 
+  // ?kakunin を付けて開くと、つながっているかを左上に出す（OBSでの確認用）
+  var kakunin = /kakunin/.test(location.search), shippai = 0;
+  function say(msg, ok) {
+    oshirase.textContent = msg;
+    oshirase.style.background = ok ? '#2F4A63' : '#A3262A';
+    oshirase.style.display = msg ? 'block' : 'none';
+  }
   function tick() {
     if (busy) return;
     busy = true;
     FUMI.call('now').then(function (res) {
-      oshirase.style.display = 'none';
+      shippai = 0;
       update(res.now);
+      say(kakunin ? 'つながっています（' + new Date().toLocaleTimeString() + '）' + (res.now ? '／表示中' : '／選ばれている台本なし') : '', true);
     }).catch(function (e) {
-      // 合言葉のまちがいだけは画面に出す（通信の一時的な失敗は、今の表示のまま待つ）
-      if (/合言葉/.test(e.message)) { oshirase.textContent = e.message; oshirase.style.display = 'block'; }
+      shippai++;
+      // 合言葉のまちがいはすぐ、通信の失敗は3回続いたら画面に出す（1回だけなら今の表示のまま待つ）
+      if (/合言葉/.test(e.message) || shippai >= 3 || kakunin) say('セリフ表示：' + e.message + '（' + (e.name || '') + '）', false);
     }).then(function () { busy = false; });
   }
+  window.onerror = function (m) { say('セリフ表示のエラー：' + m, false); };
+  say(kakunin ? '読み込み中…' : '', true);
 
   place();
   addEventListener('resize', place);
@@ -81,7 +92,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: transparent;
     oshirase.style.display = 'block';
     return;
   }
-  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+  // フォントの読み込みを待つ。届かなくても3秒で始める
+  Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise(function (ok) { setTimeout(ok, 3000); })]).then(function () {
     tick();
     setInterval(tick, 2000);
   });

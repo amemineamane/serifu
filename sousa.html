@@ -242,7 +242,8 @@ main { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 28px; pa
     $('list').textContent = '';
     return;
   }
-  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+  // フォントの読み込みを待つ。届かなくても3秒で始める
+  Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise(function (ok) { setTimeout(ok, 3000); })]).then(function () {
     load();
     setInterval(function () { if (!document.hidden) load(); }, 60000); // 新しく届いた台本を1分ごとに取り込む
   });
