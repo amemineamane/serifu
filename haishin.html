@@ -72,7 +72,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: transparent;
   function tick() {
     if (busy) return;
     busy = true;
-    FUMI.call('now').then(function (res) {
+    FUMI.now().then(function (res) {
       shippai = 0;
       update(res.now);
       say(kakunin ? 'つながっています（' + new Date().toLocaleTimeString() + '）' + (res.now ? '／表示中' : '／選ばれている台本なし') : '', true);

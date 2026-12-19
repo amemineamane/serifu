@@ -17,6 +17,23 @@ var FUMI = (function () {
       });
   }
 
+  // いま出す台本を <script> で読む（OBS のブラウザソースでは fetch が通らないことがあるため）
+  var n = 0;
+  function now() {
+    return new Promise(function (ok, ng) {
+      var name = '__fumi' + (++n) + '_' + Date.now(), s = document.createElement('script');
+      var done = function () { delete window[name]; s.remove(); clearTimeout(timer); };
+      var timer = setTimeout(function () { done(); ng(new Error('応答がありません')); }, 10000);
+      window[name] = function (res) {
+        done();
+        if (res && res.ok) ok(res); else ng(new Error((res && res.error) || 'うまく通信できませんでした。'));
+      };
+      s.onerror = function () { done(); ng(new Error('読み込めませんでした')); };
+      s.src = API + '?action=now&key=' + encodeURIComponent(key) + '&callback=' + name + '&t=' + Date.now();
+      document.head.appendChild(s);
+    });
+  }
+
   function paper() {
     var div = document.createElement('div');
     div.className = 'fumi';
@@ -78,5 +95,5 @@ var FUMI = (function () {
     return { pages: pages.length, page: page };
   }
 
-  return { key: key, call: call, paper: paper, render: render };
+  return { key: key, call: call, now: now, paper: paper, render: render };
 })();
