@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>抽選用｜あまねに読ませたいセリフ</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&display=swap">
+<link rel="stylesheet" href="fumi.css?v=4">
+<style>
+/* OBS のブラウザソース用。配信用ページと同じ大きさ・位置に重ねる。背景は透明 */
+html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
+#butai { position: absolute; width: 680px; height: 880px; transform-origin: 0 0; }
+#butai[hidden] { display: none; }
+#butai.kieru { animation: kieru .6s both; }
+#butai .fumi { backface-visibility: hidden; }
+/* 上の紙が、右を軸にめくれて下の紙が見える */
+#butai .fumi.mekure { transform-origin: 100% 50%; animation: mekure var(--t, .2s) ease-in both; }
+@keyframes mekure {
+  0% { transform: perspective(2400px) rotateY(0); }
+  100% { transform: perspective(2400px) rotateY(105deg); opacity: .2; }
+}
+@keyframes kieru { to { opacity: 0 } }
+/* 抽選中の札（左上） */
+#fuda { position: absolute; left: 26px; top: 22px; z-index: 50; padding: 8px 18px 10px; background: #A3262A; color: #fff;
+  font: 400 30px/1.2 "Yuji Syuku", serif; letter-spacing: .08em; white-space: nowrap; box-shadow: 4px 4px 0 rgba(29,42,54,.35); }
+/* 決まったときの朱印 */
+#in { position: absolute; left: 22px; top: 420px; z-index: 50; width: 128px; height: 128px; border: 7px solid #B8322B; border-radius: 10px;
+  color: #B8322B; font: 400 74px/112px "Yuji Syuku", serif; text-align: center; transform: rotate(-8deg); opacity: 0; mix-blend-mode: multiply; }
+#in.osu { animation: osu .45s cubic-bezier(.2, 1.6, .4, 1) both; }
+@keyframes osu { from { transform: rotate(-8deg) scale(2.2); opacity: 0; } to { transform: rotate(-8deg) scale(1); opacity: .92; } }
+#oshirase { display: none; position: absolute; left: 16px; top: 16px; max-width: 520px; padding: 14px 18px;
+  background: #A3262A; color: #fff; font: 700 18px/1.6 sans-serif; z-index: 99; }
+@media (prefers-reduced-motion: reduce) { #butai .fumi.mekure { animation-duration: .01s; } #in.osu { animation: none; opacity: .92; } }
+</style>
+</head>
+<body>
+<div id="butai" hidden><div id="fuda"></div><div id="in">選</div></div>
+<p id="oshirase"></p>
+<script src="fumi.js?v=4"></script>
+<script>
+(function () {
+  var butai = document.getElementById('butai'), fuda = document.getElementById('fuda'), inn = document.getElementById('in');
+  var oshirase = document.getElementById('oshirase');
+  var played = 0, busy = false, timers = [];
+
+  function place() {
+    var s = Math.min(innerWidth / 680, innerHeight / 880);
+    butai.style.transform = 'translate(' + (innerWidth - 680 * s) / 2 + 'px,' + (innerHeight - 880 * s) / 2 + 'px) scale(' + s + ')';
+  }
+  function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
+  function clear() { timers.forEach(clearTimeout); timers = []; }
+
+  // 抽選の演出：紙を何枚もめくって、最後の1枚（当たり）で止める
+  function play(draw) {
+    clear();
+    butai.querySelectorAll('.fumi').forEach(function (e) { e.remove(); });
+    butai.classList.remove('kieru');
+    inn.classList.remove('osu');
+    fuda.textContent = '抽選　' + (draw.genre === 'すべて' ? 'すべての台本' : draw.genre) + '（' + draw.count + '通）';
+
+    // めくる順。候補が少ないときは繰り返して、最低10枚はめくる
+    var deck = draw.cards.slice();
+    while (deck.length && deck.length < 9) deck = deck.concat(draw.cards);
+    deck = deck.slice(0, 12);
+    deck.push(draw.winner);
+    // 紙の中の文字の大きさは、画面に置いてからでないと測れないので、見えない状態で並べてから書く
+    butai.style.visibility = 'hidden';
+    butai.hidden = false;
+    var papers = deck.map(function (c, i) {
+      var el = FUMI.paper();
+      el.style.zIndex = String(deck.length - i); // 先にめくるものほど上
+      butai.insertBefore(el, fuda);
+      FUMI.render(el, { script: c.script, name: c.name, paper: c.paper, page: 0 });
+      return el;
+    });
+    butai.style.visibility = '';
+
+    // だんだん遅くなる
+    var t = 400, n = papers.length - 1;
+    for (var i = 0; i < n; i++) {
+      (function (el, d) {
+        later(function () {
+          el.style.setProperty('--t', d + 'ms');
+          el.classList.add('mekure');
+          later(function () { el.remove(); }, d);
+        }, t);
+        t += d + 40;
+      })(papers[i], Math.round(110 + 520 * Math.pow(i / Math.max(n - 1, 1), 2.2)));
+    }
+    later(function () { inn.classList.add('osu'); }, t + 150);
+    // 配信用ページに当たりが出るころに、こちらは消える
+    later(function () { butai.classList.add('kieru'); }, t + 4600);
+    later(function () { butai.hidden = true; butai.classList.remove('kieru'); }, t + 5300);
+  }
+
+  var kakunin = /kakunin/.test(location.search), shippai = 0;
+  function say(msg, ok) {
+    oshirase.textContent = msg;
+    oshirase.style.background = ok ? '#2F4A63' : '#A3262A';
+    oshirase.style.display = msg ? 'block' : 'none';
+  }
+  function tick() {
+    if (busy) return;
+    busy = true;
+    FUMI.now().then(function (res) {
+      shippai = 0;
+      var d = res.draw;
+      if (d && d.id !== played) {
+        var first = played === 0;
+        played = d.id;
+        // 開いた直後に、少し前の抽選をもう一度流さない
+        if (!first || Date.now() - d.id < 4000) play(d);
+      } else if (!played) {
+        played = -1;
+      }
+      say(kakunin ? '抽選：つながっています（' + new Date().toLocaleTimeString() + '）' : '', true);
+    }).catch(function (e) {
+      shippai++;
+      if (/合言葉/.test(e.message) || shippai >= 3 || kakunin) say('抽選：' + e.message, false);
+    }).then(function () { busy = false; });
+  }
+  window.onerror = function (m) { say('抽選のエラー：' + m, false); };
+
+  place();
+  addEventListener('resize', place);
+  if (!FUMI.key) { say('URLの最後に合言葉がありません。配信用ページと同じ合言葉のURLを入れてください。', false); return; }
+  say(kakunin ? '抽選：読み込み中…' : '', true);
+  Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise(function (ok) { setTimeout(ok, 3000); })]).then(function () {
+    tick();
+    setInterval(tick, 1000);
+  });
+})();
+</script>
+</body>
+</html>

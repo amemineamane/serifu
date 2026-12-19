@@ -62,6 +62,15 @@ main { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 28px; pa
 .mono .botan { display: flex; flex-wrap: wrap; gap: 8px; }
 .kara, .ayamari { padding: 20px; background: var(--gofun); border: 1px dashed var(--sen); }
 .ayamari { border: 0; background: #F6E3E3; color: var(--aka); font-weight: 700; margin-bottom: 12px; }
+.chusen { background: var(--gofun); border: 1px solid var(--sen); border-top: 4px solid var(--aka); padding: 14px 18px; margin-bottom: 16px; }
+.chusen h3 { margin: 0 0 8px; font: 400 18px/1.5 var(--fude); }
+.chusen .gyo { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.chusen select, .mono select { font: 400 15px/1.4 var(--goshi); padding: 8px 10px; border: 1px solid var(--sen); background: #fff; color: var(--sumi); }
+.chusen .kekka { margin-top: 10px; font-weight: 700; color: var(--aka); }
+.chusen .kekka:empty { display: none; }
+.chusen small { color: var(--usuzumi); }
+.mono .jan { display: inline-flex; align-items: center; gap: 6px; }
+.mono .jan select { padding: 4px 6px; font-size: 13px; }
 .hakaru { position: absolute; left: -9999px; top: 0; width: 680px; height: 880px; overflow: hidden; }
 
 @media (max-width: 760px) {
@@ -101,6 +110,19 @@ main { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 28px; pa
         <label><input type="radio" name="shibori" value="zenbu">すべて</label>
       </div>
       <button type="button" id="koshin">一覧を更新</button>
+    </div>
+    <div class="chusen" aria-labelledby="chusen-h">
+      <h3 id="chusen-h">抽選</h3>
+      <div class="gyo">
+        <label>ジャンル <select id="janru"><option value="すべて">すべて</option></select></label>
+        <button type="button" class="omo" id="hiku">抽選する</button>
+        <label><input type="checkbox" id="jido" checked> 当たりをそのまま配信に出す</label>
+      </div>
+      <p class="kekka" id="kekka" aria-live="polite"></p>
+      <small>未読と採用の台本から1つ選びます。配信画面では紙がめくれる演出のあと、当たりが出ます（OBSに抽選用ページも入れておいてください）。</small>
+    </div>
+    <div class="gyo" style="display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:14px;">
+      <label>一覧のジャンル <select id="janru2"><option value="すべて">すべて</option></select></label>
     </div>
     <p class="ayamari" id="ayamari" role="alert" hidden></p>
     <div id="list"><p class="kara">読み込んでいます</p></div>
@@ -156,7 +178,9 @@ main { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 28px; pa
   // ---- 一覧 ----
   function drawList() {
     var box = $('list'), mode = document.querySelector('input[name=shibori]:checked').value;
+    var jf = $('janru2').value;
     var shown = list.filter(function (f) {
+      if (jf !== 'すべて' && f.genre !== jf) return false;
       return mode === 'zenbu' || (mode === 'mido' ? f.status === '未読' : f.status === '採用' || f.status === '読んだ');
     }).reverse(); // 新しい順
     box.textContent = '';
@@ -175,6 +199,17 @@ main { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 28px; pa
       if (deteiru) atama.appendChild(el('span', 'deru', '配信画面に表示中'));
       atama.appendChild(el('span', null, hizuke(f.at) + ' 届く'));
       atama.appendChild(el('span', null, Array.from(f.script.replace(/\s/g, '')).length + '字'));
+      var jan = el('label', 'jan', 'ジャンル'), js = document.createElement('select');
+      GENRES.forEach(function (g) { var o = el('option', null, g); o.value = g; js.appendChild(o); });
+      js.value = f.genre || 'その他';
+      js.onchange = function () {
+        var g = js.value;
+        js.disabled = true;
+        FUMI.call('genre', { items: [{ row: f.row, at: f.at, genre: g }] }).then(function () { f.genre = g; ayamari(''); drawJanru(); })
+          .catch(function (e) { ayamari(e.message); js.value = f.genre; }).then(function () { js.disabled = false; });
+      };
+      jan.appendChild(js);
+      atama.appendChild(jan);
       card.appendChild(atama);
       card.appendChild(el('p', 'daihon', f.script));
 
@@ -216,9 +251,40 @@ main { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 28px; pa
     });
   }
 
+  // ---- 抽選 ----
+  var GENRES = ['あまあま', '応援・癒し', 'ネタ', 'しっとり', '古典', 'その他'];
+  function drawJanru() {
+    [['janru', function (f) { return f.status === '未読' || f.status === '採用'; }, '通（未読・採用）'], ['janru2', function () { return true; }, '通']].forEach(function (x) {
+      var sel = $(x[0]), keep = sel.value;
+      sel.textContent = '';
+      var all = list.filter(x[1]);
+      [['すべて', all.length]].concat(GENRES.map(function (g) { return [g, all.filter(function (f) { return f.genre === g; }).length]; })).forEach(function (g) {
+        var o = el('option', null, g[0] + '（' + g[1] + x[2] + '）');
+        o.value = g[0];
+        sel.appendChild(o);
+      });
+      sel.value = keep || 'すべて';
+    });
+  }
+  $('janru2').onchange = drawList;
+  $('hiku').onclick = function () {
+    var b = $('hiku'), auto = $('jido').checked;
+    $('kekka').textContent = '';
+    kakomu(b, FUMI.call('draw', { genre: $('janru').value, skip: now ? now.row : 0 }).then(function (res) {
+      var w = res.draw.winner;
+      $('kekka').textContent = '当たり：「' + w.script.slice(0, 24).replace(/\s+/g, ' ') + (w.script.length > 24 ? '…' : '') + '」　作　' + w.name +
+        (auto ? '　→ 演出のあと配信画面に出ます' : '');
+      if (!auto) return;
+      b.disabled = true;
+      return new Promise(function (ok) { setTimeout(ok, 6500); }).then(function () {
+        return FUMI.call('show', { row: res.win.row, at: res.win.at });
+      }).then(function (r) { now = r.now; $('kekka').textContent += '（表示しました）'; });
+    }));
+  };
+
   function load() {
     return FUMI.call('list').then(function (res) {
-      list = res.list; now = res.now; ayamari(''); drawIma();
+      list = res.list; now = res.now; ayamari(''); drawJanru(); drawIma();
     }).catch(function (e) { ayamari(e.message); if (!list.length) $('list').textContent = ''; });
   }
 
