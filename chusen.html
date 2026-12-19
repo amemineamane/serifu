@@ -20,9 +20,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: transparent;
   100% { transform: perspective(2400px) rotateY(105deg); opacity: .2; }
 }
 @keyframes kieru { to { opacity: 0 } }
-/* 抽選中の札（左上） */
-#fuda { position: absolute; left: 26px; top: 22px; z-index: 50; padding: 8px 18px 10px; background: #A3262A; color: #fff;
-  font: 400 30px/1.2 "Yuji Syuku", serif; letter-spacing: .08em; white-space: nowrap; box-shadow: 4px 4px 0 rgba(29,42,54,.35); }
 /* 決まったときの朱印 */
 #in { position: absolute; left: 22px; top: 420px; z-index: 50; width: 128px; height: 128px; border: 7px solid #B8322B; border-radius: 10px;
   color: #B8322B; font: 400 74px/112px "Yuji Syuku", serif; text-align: center; transform: rotate(-8deg); opacity: 0; mix-blend-mode: multiply; }
@@ -34,12 +31,12 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: transparent;
 </style>
 </head>
 <body>
-<div id="butai" hidden><div id="fuda"></div><div id="in">選</div></div>
+<div id="butai" hidden><div id="in">選</div></div>
 <p id="oshirase"></p>
 <script src="fumi.js?v=4"></script>
 <script>
 (function () {
-  var butai = document.getElementById('butai'), fuda = document.getElementById('fuda'), inn = document.getElementById('in');
+  var butai = document.getElementById('butai'), inn = document.getElementById('in');
   var oshirase = document.getElementById('oshirase');
   var played = 0, busy = false, timers = [];
 
@@ -56,7 +53,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: transparent;
     butai.querySelectorAll('.fumi').forEach(function (e) { e.remove(); });
     butai.classList.remove('kieru');
     inn.classList.remove('osu');
-    fuda.textContent = '抽選　' + (draw.genre === 'すべて' ? 'すべての台本' : draw.genre) + '（' + draw.count + '通）';
 
     // めくる順。候補が少ないときは繰り返して、最低10枚はめくる
     var deck = draw.cards.slice();
@@ -69,7 +65,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: transparent;
     var papers = deck.map(function (c, i) {
       var el = FUMI.paper();
       el.style.zIndex = String(deck.length - i); // 先にめくるものほど上
-      butai.insertBefore(el, fuda);
+      butai.insertBefore(el, inn);
       FUMI.render(el, { script: c.script, name: c.name, paper: c.paper, page: 0 });
       return el;
     });
