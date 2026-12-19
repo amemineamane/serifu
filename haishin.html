@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex">
 <title>配信用｜あまねに読ませたいセリフ</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&display=swap">
-<link rel="stylesheet" href="fumi.css">
+<link rel="stylesheet" href="fumi.css?v=4">
 <style>
 /* OBS のブラウザソース用。背景は透明 */
 html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
@@ -24,7 +24,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: transparent;
 <body>
 <div id="butai" hidden></div>
 <p id="oshirase"></p>
-<script src="fumi.js"></script>
+<script src="fumi.js?v=4"></script>
 <script>
 (function () {
   var butai = document.getElementById('butai'), oshirase = document.getElementById('oshirase');
@@ -72,7 +72,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: transparent;
   function tick() {
     if (busy) return;
     busy = true;
-    FUMI.now().then(function (res) {
+    // 古い fumi.js が残っていても動くように
+    (FUMI.now ? FUMI.now() : FUMI.call('now')).then(function (res) {
       shippai = 0;
       update(res.now);
       say(kakunin ? 'つながっています（' + new Date().toLocaleTimeString() + '）' + (res.now ? '／表示中' : '／選ばれている台本なし') : '', true);
