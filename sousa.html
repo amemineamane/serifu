@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>操作用｜あまねに読ませたいセリフ</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
+<link rel="stylesheet" href="fumi.css">
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--kasumi); color: var(--sumi); font: 400 15px/1.7 var(--goshi); }
+h1, h2, p { margin: 0; }
+button { font: 700 14px/1 var(--goshi); border: 1px solid var(--ao); border-radius: 2px; padding: 10px 16px; background: var(--gofun); color: var(--ao); cursor: pointer; }
+button:hover:not(:disabled) { background: #EEF3F4; }
+button.omo { background: var(--ao); color: #fff; }
+button.omo:hover:not(:disabled) { background: #3C5D7C; }
+button:disabled { opacity: .45; cursor: default; }
+:focus-visible { outline: 3px solid var(--daidai); outline-offset: 2px; }
+
+header { background: var(--ao); color: #fff; }
+header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 14px; }
+header h1 { font: 400 22px/1.4 var(--fude); }
+header p { font-size: 13px; }
+.wrap { width: min(1100px, 100% - 32px); margin-inline: auto; }
+main { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 28px; padding: 24px 0 60px; align-items: start; }
+
+/* いま出ているもの */
+.ima { position: sticky; top: 16px; }
+.ima h2, .ichiran h2 { font: 400 20px/1.5 var(--fude); margin-bottom: 10px; }
+.mado { position: relative; width: 272px; height: 352px; background: #C9D4D6; }
+.mado .fumi { transform: scale(.4); }
+.mado .nashi { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: var(--usuzumi); font-size: 14px; }
+.ima .page { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+.ima .page span { flex: 1; text-align: center; font-weight: 700; }
+.ima .sonota { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.ima .chui { margin-top: 12px; font-size: 13px; color: var(--usuzumi); }
+
+/* 一覧 */
+.ichiran .ue { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-bottom: 12px; }
+.ichiran .ue h2 { margin: 0; }
+.shibori { display: flex; gap: 0; border: 1px solid var(--sen); }
+.shibori label { position: relative; padding: 7px 14px; background: var(--gofun); cursor: pointer; font-size: 14px; }
+.shibori label + label { border-left: 1px solid var(--sen); }
+.shibori input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.shibori label:has(:checked) { background: var(--ao); color: #fff; }
+.shibori label:has(:focus-visible) { outline: 3px solid var(--daidai); outline-offset: 1px; }
+.mono { background: var(--gofun); border: 1px solid var(--sen); border-left: 5px solid var(--sen); padding: 16px 18px; margin-bottom: 12px; }
+.mono.saiyo { border-left-color: var(--ao); }
+.mono.yonda { opacity: .7; }
+.mono.deteiru { border-color: var(--daidai); border-left-color: var(--daidai); box-shadow: 0 0 0 2px var(--daidai); opacity: 1; }
+.mono .atama { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; font-size: 13px; color: var(--usuzumi); }
+.mono .atama b { font-size: 15px; color: var(--sumi); }
+.mono .jou { font-weight: 700; color: var(--ao); }
+.mono .deru { font-weight: 700; color: #A85A0E; }
+.mono .daihon { margin: 10px 0; font-size: 17px; line-height: 1.9; white-space: pre-wrap; overflow-wrap: anywhere; }
+.mono dl { display: grid; grid-template-columns: 6.5em 1fr; gap: 2px 12px; margin: 0 0 12px; font-size: 14px; }
+.mono dt { color: var(--usuzumi); }
+.mono dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.mono .hitokoto { background: #EEF3F4; padding: 10px 12px; margin-bottom: 12px; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.mono .hitokoto small { display: block; color: var(--usuzumi); font-size: 12px; }
+.mono .botan { display: flex; flex-wrap: wrap; gap: 8px; }
+.kara, .ayamari { padding: 20px; background: var(--gofun); border: 1px dashed var(--sen); }
+.ayamari { border: 0; background: #F6E3E3; color: var(--aka); font-weight: 700; margin-bottom: 12px; }
+.hakaru { position: absolute; left: -9999px; top: 0; width: 680px; height: 880px; overflow: hidden; }
+
+@media (max-width: 760px) {
+  main { grid-template-columns: 1fr; }
+  .ima { position: static; }
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>配信の操作</h1>
+  <p>ここで選んだ台本が、数秒で配信画面に出ます</p>
+</div></header>
+
+<main class="wrap">
+  <section class="ima" aria-labelledby="ima-h">
+    <h2 id="ima-h">いま配信画面に出ているもの</h2>
+    <div class="mado" id="mado"><p class="nashi" id="nashi">何も出ていません</p></div>
+    <div class="page">
+      <button type="button" id="mae" disabled>前へ</button>
+      <span id="pagezu" aria-live="polite"></span>
+      <button type="button" id="tsugi" disabled>つづきへ</button>
+    </div>
+    <div class="sonota">
+      <button type="button" id="kesu" disabled>画面から消す</button>
+      <button type="button" id="yonda" disabled>読んだにする</button>
+    </div>
+    <p class="chui">配信画面には、台本とペンネームだけが出ます。ひとことや読み方メモは出ません。</p>
+  </section>
+
+  <section class="ichiran" aria-labelledby="ichiran-h">
+    <div class="ue">
+      <h2 id="ichiran-h">届いた台本</h2>
+      <div class="shibori" role="radiogroup" aria-label="表示する台本">
+        <label><input type="radio" name="shibori" value="saiyo" checked>採用・読んだ</label>
+        <label><input type="radio" name="shibori" value="mido">未読</label>
+        <label><input type="radio" name="shibori" value="zenbu">すべて</label>
+      </div>
+      <button type="button" id="koshin">一覧を更新</button>
+    </div>
+    <p class="ayamari" id="ayamari" role="alert" hidden></p>
+    <div id="list"><p class="kara">読み込んでいます</p></div>
+  </section>
+</main>
+<div class="hakaru" aria-hidden="true" id="hakaru"></div>
+
+<script src="fumi.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var list = [], now = null, pages = 1, mini = FUMI.paper(), hakaru = FUMI.paper();
+  $('hakaru').appendChild(hakaru);
+
+  function ayamari(msg) { $('ayamari').textContent = msg || ''; $('ayamari').hidden = !msg; }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function hizuke(ms) {
+    if (!ms) return '';
+    var d = new Date(ms);
+    return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
+  function kakomu(btn, promise) { // 送っている間はボタンを押せなくする
+    btn.disabled = true;
+    return promise.catch(function (e) { ayamari(e.message); }).then(function () { btn.disabled = false; drawIma(); });
+  }
+
+  // ---- いま出ているもの ----
+  function drawIma() {
+    var mado = $('mado');
+    if (now) {
+      if (!mini.parentNode) mado.appendChild(mini);
+      var r = FUMI.render(hakaru, now);
+      FUMI.render(mini, now);
+      pages = r.pages;
+      $('nashi').hidden = true;
+      $('pagezu').textContent = pages > 1 ? (r.page + 1) + ' / ' + pages + ' ページ' : '';
+      $('mae').disabled = r.page <= 0;
+      $('tsugi').disabled = r.page >= pages - 1;
+    } else {
+      if (mini.parentNode) mado.removeChild(mini);
+      $('nashi').hidden = false;
+      $('pagezu').textContent = '';
+      $('mae').disabled = $('tsugi').disabled = true;
+    }
+    $('kesu').disabled = !now;
+    var f = now && find(now.row);
+    $('yonda').disabled = !f || f.status === '読んだ';
+    $('pagezu').parentNode.hidden = !now || pages <= 1;
+    drawList();
+  }
+  function find(row) { for (var i = 0; i < list.length; i++) if (list[i].row === row) return list[i]; return null; }
+
+  // ---- 一覧 ----
+  function drawList() {
+    var box = $('list'), mode = document.querySelector('input[name=shibori]:checked').value;
+    var shown = list.filter(function (f) {
+      return mode === 'zenbu' || (mode === 'mido' ? f.status === '未読' : f.status === '採用' || f.status === '読んだ');
+    }).reverse(); // 新しい順
+    box.textContent = '';
+    if (!shown.length) {
+      box.appendChild(el('p', 'kara', mode === 'saiyo'
+        ? '採用にした台本はまだありません。シートの「状況」を「採用」にするか、上の「未読」から選んでください。'
+        : '台本はありません。'));
+      return;
+    }
+    shown.forEach(function (f) {
+      var deteiru = now && now.row === f.row;
+      var card = el('article', 'mono' + (f.status === '採用' ? ' saiyo' : '') + (f.status === '読んだ' ? ' yonda' : '') + (deteiru ? ' deteiru' : ''));
+      var atama = el('div', 'atama');
+      atama.appendChild(el('b', null, f.credit === 'よみ人しらず' ? 'よみ人しらず（匿名）' : f.penname || '（ペンネームなし）'));
+      atama.appendChild(el('span', 'jou', f.status));
+      if (deteiru) atama.appendChild(el('span', 'deru', '配信画面に表示中'));
+      atama.appendChild(el('span', null, hizuke(f.at) + ' 届く'));
+      atama.appendChild(el('span', null, Array.from(f.script.replace(/\s/g, '')).length + '字'));
+      card.appendChild(atama);
+      card.appendChild(el('p', 'daihon', f.script));
+
+      var dl = el('dl');
+      [['雰囲気', f.mood], ['場面・関係', f.scene], ['読み方メモ', f.reading]].forEach(function (x) {
+        if (!x[1]) return;
+        dl.appendChild(el('dt', null, x[0]));
+        dl.appendChild(el('dd', null, x[1]));
+      });
+      if (dl.children.length) card.appendChild(dl);
+      if (f.message) {
+        var h = el('div', 'hitokoto');
+        h.appendChild(el('small', null, 'あまねへひとこと（配信画面には出ません）'));
+        h.appendChild(document.createTextNode(f.message));
+        card.appendChild(h);
+      }
+
+      var botan = el('div', 'botan');
+      var dasu = el('button', 'omo', deteiru ? 'もう一度出す' : '配信に出す');
+      dasu.type = 'button';
+      dasu.onclick = function () {
+        kakomu(dasu, FUMI.call('show', { row: f.row, at: f.at }).then(function (res) { now = res.now; ayamari(''); }));
+      };
+      botan.appendChild(dasu);
+      ['採用', '読んだ', '見送り'].forEach(function (st) {
+        if (f.status === st) return;
+        var b = el('button', null, st + 'にする');
+        b.type = 'button';
+        b.onclick = function () {
+          kakomu(b, FUMI.call('status', { row: f.row, at: f.at, status: st }).then(function () {
+            f.status = st;
+            if (st === '見送り') list = list.filter(function (x) { return x !== f; });
+          }));
+        };
+        botan.appendChild(b);
+      });
+      card.appendChild(botan);
+      box.appendChild(card);
+    });
+  }
+
+  function load() {
+    return FUMI.call('list').then(function (res) {
+      list = res.list; now = res.now; ayamari(''); drawIma();
+    }).catch(function (e) { ayamari(e.message); if (!list.length) $('list').textContent = ''; });
+  }
+
+  // ---- ボタン ----
+  function page(d) {
+    var b = d < 0 ? $('mae') : $('tsugi');
+    kakomu(b, FUMI.call('page', { page: (now.page || 0) + d }).then(function (res) { now = res.now; }));
+  }
+  $('mae').onclick = function () { page(-1); };
+  $('tsugi').onclick = function () { page(1); };
+  $('kesu').onclick = function () { kakomu($('kesu'), FUMI.call('hide').then(function () { now = null; })); };
+  $('yonda').onclick = function () {
+    var f = find(now.row);
+    kakomu($('yonda'), FUMI.call('status', { row: f.row, at: f.at, status: '読んだ' }).then(function () { f.status = '読んだ'; }));
+  };
+  $('koshin').onclick = function () { kakomu($('koshin'), load()); };
+  document.querySelectorAll('input[name=shibori]').forEach(function (r) { r.onchange = drawList; });
+
+  if (!FUMI.key) {
+    ayamari('URLの最後に合言葉がありません。もらったURLをそのまま開いてください。');
+    $('list').textContent = '';
+    return;
+  }
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    load();
+    setInterval(function () { if (!document.hidden) load(); }, 60000); // 新しく届いた台本を1分ごとに取り込む
+  });
+})();
+</script>
+</body>
+</html>

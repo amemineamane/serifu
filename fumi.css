@@ -1,0 +1,17 @@
+/* 配信用・操作用で共通の、台本の紙 */
+:root {
+  --kasumi: #DFE6E6; --ao: #2F4A63; --sumi: #1D2A36; --usuzumi: #51626E; --gofun: #FBFCFB;
+  --daidai: #E8821E; --sen: #93A5AD; --aka: #A3262A;
+  --fude: "Yuji Syuku", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", serif;
+  --goshi: "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic", "Noto Sans CJK JP", sans-serif;
+}
+/* 680×880 で組んで、置き場所の大きさに合わせて縮める（文字の割り付けが大きさで変わらないように） */
+.fumi { position: absolute; left: 0; top: 0; width: 680px; height: 880px; background: var(--ura); transform-origin: 0 0; }
+.fumi .omote { position: absolute; inset: 0 26px 26px 0; background: var(--omote); overflow: hidden; }
+.fumi svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fumi .hon, .fumi .na, .fumi .ate, .fumi .maki { position: absolute; writing-mode: vertical-rl; font-family: var(--fude); color: #1B1B1F; }
+.fumi .hon { top: 88px; bottom: 80px; right: 48px; left: 172px; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; overflow: hidden; }
+.fumi .na { left: 104px; bottom: 80px; max-height: 60%; font-size: 34px; line-height: 1.4; white-space: nowrap; }
+.fumi .ate { left: 40px; top: 88px; font-size: 34px; line-height: 1.4; white-space: nowrap; }
+.fumi .maki { left: 108px; top: 88px; font-size: 26px; line-height: 1.4; color: #4A555C; white-space: nowrap; }
+.fumi .maki:empty { display: none; }

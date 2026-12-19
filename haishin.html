@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>配信用｜あまねに読ませたいセリフ</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&display=swap">
+<link rel="stylesheet" href="fumi.css">
+<style>
+/* OBS のブラウザソース用。背景は透明 */
+html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
+#butai { position: absolute; }
+#butai.hiraku .fumi { animation: hiraku 1.1s cubic-bezier(.3, .7, .3, 1) both; }
+#butai.kieru { animation: kieru .45s both; }
+#butai.mekuru .hon, #butai.mekuru .maki { animation: arawareru .45s both; }
+/* 巻物を広げるように、読みはじめの右から見せる */
+@keyframes hiraku { from { clip-path: inset(0 0 0 100%) } to { clip-path: inset(0 0 0 0) } }
+@keyframes kieru { to { opacity: 0 } }
+@keyframes arawareru { from { opacity: 0 } }
+#oshirase { display: none; position: absolute; left: 16px; top: 16px; max-width: 520px; padding: 14px 18px;
+  background: #A3262A; color: #fff; font: 700 18px/1.6 sans-serif; }
+</style>
+</head>
+<body>
+<div id="butai" hidden></div>
+<p id="oshirase"></p>
+<script src="fumi.js"></script>
+<script>
+(function () {
+  var butai = document.getElementById('butai'), oshirase = document.getElementById('oshirase');
+  var el = FUMI.paper(), shown = null, busy = false;
+  butai.appendChild(el);
+
+  // 置き場所（OBSのソースの大きさ）いっぱいに、紙を縮めて真ん中に置く
+  function place() {
+    var s = Math.min(innerWidth / 680, innerHeight / 880);
+    el.style.transform = 'scale(' + s + ')';
+    butai.style.left = (innerWidth - 680 * s) / 2 + 'px';
+    butai.style.top = (innerHeight - 880 * s) / 2 + 'px';
+  }
+
+  function restart(cls) {
+    butai.classList.remove('hiraku', 'kieru', 'mekuru');
+    void butai.offsetWidth;
+    butai.classList.add(cls);
+  }
+
+  function update(now) {
+    if (!now) {
+      if (shown) {
+        restart('kieru');
+        setTimeout(function () { if (!shown) butai.hidden = true; }, 450);
+      }
+      shown = null;
+      return;
+    }
+    if (shown && shown.id === now.id && shown.page === now.page) return;
+    var same = shown && shown.id === now.id;
+    butai.hidden = false;
+    FUMI.render(el, now);
+    restart(same ? 'mekuru' : 'hiraku');
+    shown = now;
+  }
+
+  function tick() {
+    if (busy) return;
+    busy = true;
+    FUMI.call('now').then(function (res) {
+      oshirase.style.display = 'none';
+      update(res.now);
+    }).catch(function (e) {
+      // 合言葉のまちがいだけは画面に出す（通信の一時的な失敗は、今の表示のまま待つ）
+      if (/合言葉/.test(e.message)) { oshirase.textContent = e.message; oshirase.style.display = 'block'; }
+    }).then(function () { busy = false; });
+  }
+
+  place();
+  addEventListener('resize', place);
+  if (!FUMI.key) {
+    oshirase.textContent = 'URLの最後に合言葉がありません。操作用ページと同じ合言葉のURLを入れてください。';
+    oshirase.style.display = 'block';
+    return;
+  }
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    tick();
+    setInterval(tick, 2000);
+  });
+})();
+</script>
+</body>
+</html>
